@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام مبيعات المحلات وإدارة الأيدي العاملة المتكامل</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+        body { font-family: 'Tajawal', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 p-3 md:p-6">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="bg-slate-900 text-white p-5 rounded-2xl shadow-lg mb-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-xl font-bold flex items-center gap-2">
+                    <span class="bg-blue-600 text-white p-1 rounded-lg text-sm">PRO</span>
+                    برنامج المحل الذكي للمبيعات وتكليف الفنيين
+                </h1>
+                <p class="text-slate-400 text-xs mt-1">نظام متكامل لبيع بضائع المخزن مع تحديد المواعيد والمواقع وإشعار العمال عبر الواتساب</p>
+            </div>
+            <div class="bg-slate-800 p-1.5 rounded-xl border border-slate-700 flex gap-1">
+                <button onclick="switchRole('customer-view')" id="btn-customer-view" class="role-btn bg-blue-600 text-white px-4 py-2 rounded-lg font-bold text-sm transition">
+                    📱 واجهة العميل (طلب بضاعة وفني)
+                </button>
+                <button onclick="switchRole('owner-view')" id="btn-owner-view" class="role-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg font-bold text-sm transition">
+                    💼 لوحة تحكم صاحب المحل
+                </button>
+            </div>
+        </header>
+
+        <div id="customer-view" class="role-section block">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <h2 class="text-md font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <span class="text-blue-600">1.</span> تصفح المخزن واختر بضاعتك
+                        </h2>
+                        <div id="customer-store-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <h2 class="text-md font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <span class="text-blue-600">2.</span> خدمات التركيب والصيانة
+                        </h2>
+                        <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-500 cursor-pointer transition select-none">
+                            <input type="checkbox" id="c-request-worker" onchange="updateCustomerSummary()" class="w-5 h-5 text-blue-600 border-slate-300 rounded focus:ring-blue-500 mt-0.5">
+                            <div>
+                                <span class="font-bold text-sm text-slate-900 block">🔧 تفعيل خدمة إرسال فني تركيب عند الإتاحة</span>
+                                <span class="text-xs text-slate-500 block mt-1 leading-relaxed">عند التفعيل، سيقوم مهندس المحل بمراجعة طلبك وتعيين الفني المختص فور توفره، وإشعارك بالموعد النهائي وتكلفة التركيب.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit sticky top-6">
+                    <h2 class="text-md font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">🛒 ملخص طلبك الحالي</h2>
+                    
+                    <div class="space-y-3 text-sm mb-4">
+                        <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg">
+                            <span class="text-slate-600">البضاعة المختارة:</span>
+                            <span id="summary-product" class="font-bold text-slate-900 text-xs">لم تختر منتجاً بعد</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg">
+                            <span class="text-slate-600">حالة التركيب:</span>
+                            <span id="summary-worker" class="font-bold text-slate-900 text-xs">بدون فني تركيب</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg">
+                            <span class="text-slate-600">تاريخ الحضور:</span>
+                            <span id="summary-date" class="font-bold text-blue-700 text-xs">غير محدد بعد</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg">
+                            <span class="text-slate-600">موقع التركيب:</span>
+                            <span id="summary-location" class="font-bold text-emerald-700 text-xs truncate max-w-[150px]">لم يحدد بعد</span>
+                        </div>
+                        <hr class="border-slate-100">
+                        <div class="flex justify-between items-center text-base font-bold p-1">
+                            <span class="text-slate-900">إجمالي الحساب البضاعة:</span>
+                            <span id="summary-total" class="text-blue-600 text-lg">0.000 د.أ</span>
+                        </div>
+                    </div>
+
+                    <form onsubmit="submitCustomerOrder(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اسمك الكريم</label>
+                            <input type="text" id="c-name" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-blue-500" placeholder="اكتب اسمك هنا">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف للتواصل</label>
+                            <input type="text" id="c-phone" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-left focus:outline-blue-500" placeholder="0500000000">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">تحديد تاريخ حضور الفني / التوصيل</label>
+                            <input type="date" id="c-visit-date" onchange="updateCustomerSummary()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-blue-500 text-right">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">العنوان أو موقع التركيب بالتفصيل</label>
+                            <input type="text" id="c-location" oninput="updateCustomerSummary()" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-blue-500" placeholder="مثال: الرياض، حي الياسمين، شارع العليا">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl transition shadow">
+                            🚀 إرسال الطلب إلى صاحب المحل
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="owner-view" class="role-section hidden space-y-6">
+            
+            <div class="flex gap-2 border-b border-slate-200 pb-3">
+                <button onclick="switchOwnerTab('owner-orders')" id="btn-owner-orders" class="owner-tab-btn bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-bold">📦 الطلبات الواردة من العملاء</button>
+                <button onclick="switchOwnerTab('owner-inventory')" id="btn-owner-inventory" class="owner-tab-btn bg-white text-slate-700 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200">🏪 إدارة بضائع المخزن</button>
+                <button onclick="switchOwnerTab('owner-workers')" id="btn-owner-workers" class="owner-tab-btn bg-white text-slate-700 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200">👷 إدارة العمال والفنيين</button>
+            </div>
+
+            <div id="owner-orders" class="owner-tab-content block bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="text-md font-bold text-slate-900 mb-4">قائمة الطلبات الجديدة وتحديث حالات التنفيذ وتكليفات الواتساب</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs font-bold border-b border-slate-200">
+                                <th class="p-3">رقم الطلب</th>
+                                <th class="p-3">العميل وهاتفه</th>
+                                <th class="p-3">البضاعة المطلوبة</th>
+                                <th class="p-3">الموقع والتاريخ</th>
+                                <th class="p-3 w-48">اختيار وتكليف الفني</th>
+                                <th class="p-3">الحساب الإجمالي</th>
+                                <th class="p-3 text-center">إجراء صاحب المحل</th>
+                            </tr>
+                        </thead>
+                        <tbody id="owner-orders-table" class="divide-y divide-slate-100">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="owner-inventory" class="owner-tab-content hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit">
+                    <h3 class="text-md font-bold text-slate-900 mb-3">إضافة منتج جديد للمخزن</h3>
+                    <form onsubmit="addProduct(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اسم المنتج</label>
+                            <input type="text" id="p-name" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="سخان مياه 50 لتر">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">سعر البيع (دقة 0.000)</label>
+                            <input type="number" step="0.001" id="p-price" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="350.000">
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded-lg text-sm">إدخال للمخزن</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-md font-bold text-slate-900 mb-3">البضائع المتوفرة في المخزن حالياً</h3>
+                    <ul id="owner-inventory-list" class="divide-y divide-slate-100"></ul>
+                </div>
+            </div>
+
+            <div id="owner-workers" class="owner-tab-content hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 h-fit sticky top-6">
+                    <h3 id="worker-form-title" class="text-md font-bold text-slate-900 mb-3">تسجيل فني/عامل جديد بالمحل</h3>
+                    <form onsubmit="handleWorkerForm(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اسم العامل</label>
+                            <input type="text" id="w-name" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-blue-500" placeholder="محمد السباك">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">رقم هاتف الفني (لواتساب العمل)</label>
+                            <input type="text" id="w-phone" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-left focus:outline-blue-500" placeholder="966500000000">
+                            <span class="text-[10px] text-slate-400 block mt-0.5">اكتب الرقم بالصيغة الدولية وبدون أصفار أو رمز +</span>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">الحرفة / التخصص</label>
+                            <input type="text" id="w-title" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-blue-500" placeholder="فني تركيب سخانات">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">الأجرة اليومية للتركيب (دقة 0.000)</label>
+                            <input type="number" step="0.001" id="w-rate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-blue-500" placeholder="80.000">
+                        </div>
+                        <button type="submit" id="w-submit-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded-lg text-sm transition shadow">
+                            تسجيل العامل
+                        </button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-md font-bold text-slate-900 mb-3">قائمة شبكة الفنيين المعتمدين وأرقام هواتفهم</h3>
+                    <ul id="owner-workers-list" class="divide-y divide-slate-100"></ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // داتا تجريبية مبدئية للمحل
+        const defaultProducts = [
+            { id: 1, name: "سخان مياه الخزف السعودي 50 لتر", price: 345.500 },
+            { id: 2, name: "خلاط مغسلة إيطالي كروم جودة عالية", price: 120.125 },
+            { id: 3, name: "مضخة مياه نصف حصان صامتة", price: 410.000 }
+        ];
+
+        const defaultWorkers = [
+            { id: 1, name: "أبو أحمد السباك", title: "مختص تركيب سخانات", rate: 50.000, phone: "966500000001", status: 'available' },
+            { id: 2, name: "المهندس فادي", title: "فني كهربائي تمديدات", rate: 75.350, phone: "966500000002", status: 'available' }
+        ];
+
+        // جلب البيانات المخزنة محلياً
+        let products = JSON.parse(localStorage.getItem('shop_products')) || defaultProducts;
+        let workers = JSON.parse(localStorage.getItem('shop_workers')) || defaultWorkers;
+        let orders = JSON.parse(localStorage.getItem('shop_orders')) || [];
+
+        // متغيرات تتبع الحالة
+        let selectedProductId = null;
+        let editingWorkerId = null;
+
+        function formatMoney(num) {
+            return parseFloat(num).toFixed(3);
+        }
+
+        function saveData() {
+            localStorage.setItem('shop_products', JSON.stringify(products));
+            localStorage.setItem('shop_workers', JSON.stringify(workers));
+            localStorage.setItem('shop_orders', JSON.stringify(orders));
+            renderAll();
+        }
+
+        // التبديل بين واجهة العميل ولوحة تحكم صاحب المحل
+        function switchRole(roleId) {
+            document.querySelectorAll('.role-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(roleId).classList.remove('hidden');
+            
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-slate-400', 'hover:text-white');
+            });
+            document.getElementById('btn-' + roleId).classList.add('bg-blue-600', 'text-white');
+            document.getElementById('btn-' + roleId).classList.remove('text-slate-400', 'hover:text-white');
+        }
+
+        // التبديل بين التبويبات الداخلية لصاحب المحل
+        function switchOwnerTab(tabId) {
+            document.querySelectorAll('.owner-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.owner-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-800', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+            });
+            document.getElementById('btn-' + tabId).classList.add('bg-slate-800', 'text-white');
+            document.getElementById('btn-' + tabId).classList.remove('bg-white', 'text-slate-700');
+        }
+
+        function selectProduct(id) {
+            selectedProductId = (selectedProductId === id) ? null : id; 
+            updateCustomerSummary();
+            renderAll();
+        }
+
+        // تحديث الفاتورة والملخص الجانبي للعميل
+        function updateCustomerSummary() {
+            const prod = products.find(p => p.id === selectedProductId);
+            const requestWorker = document.getElementById('c-request-worker').checked;
+            const visitDate = document.getElementById('c-visit-date').value;
+            const location = document.getElementById('c-location').value.trim();
+
+            let total = 0;
+            if (prod) {
+                document.getElementById('summary-product').innerText = `${prod.name} (${formatMoney(prod.price)})`;
+                total += prod.price;
+            } else {
+                document.getElementById('summary-product').innerText = "لم تختر منتجاً بعد";
+            }
+
+            if (requestWorker) {
+                document.getElementById('summary-worker').innerText = "⏳ مطلوب فني (عند الإتاحة)";
+            } else {
+                document.getElementById('summary-worker').innerText = "بدون فني تركيب";
+            }
+
+            document.getElementById('summary-date').innerText = visitDate ? visitDate : "غير محدد بعد";
+            document.getElementById('summary-location').innerText = location ? location : "لم يحدد بعد";
+            document.getElementById('summary-total').innerText = `${formatMoney(total)} د.أ`;
+        }
+
+        // إرسال طلب العميل إلى الإدارة دون تحديد الفني مسبقاً
+        function submitCustomerOrder(e) {
+            e.preventDefault();
+            if (!selectedProductId) {
+                alert('الرجاء اختيار البضاعة أو المنتج أولاً قبل إرسال الطلب!');
+                return;
+            }
+
+            const prod = products.find(p => p.id === selectedProductId);
+            const requestWorker = document.getElementById('c-request-worker').checked;
+            const cName = document.getElementById('c-name').value.trim();
+            const cPhone = document.getElementById('c-phone').value.trim();
+            const visitDate = document.getElementById('c-visit-date').value;
+            const location = document.getElementById('c-location').value.trim();
+
+            const newOrder = {
+                id: orders.length + 5001,
+                customerName: cName,
+                customerPhone: cPhone,
+                productName: prod.name,
+                productPrice: prod.price,
+                needInstallation: requestWorker, // هل طلب العميل الخدمة أم لا؟
+                workerId: null,      // يتم تعيينه بواسطة صاحب العمل لاحقاً
+                workerName: requestWorker ? "في انتظار التعيين..." : "طلب بدون فني",
+                workerPhone: null,
+                workerRate: 0,
+                visitDate: visitDate,
+                customerLocation: location,
+                totalPrice: prod.price, // يبدأ بسعر البضاعة ويضاف عليه الفني عند تعيينه
+                status: 'pending',
+                date: new Date().toLocaleString('ar-EG')
+            };
+
+            orders.push(newOrder);
+            
+            // إعادة تصفير واجهة العميل
+            selectedProductId = null;
+            document.getElementById('c-request-worker').checked = false;
+            document.getElementById('c-name').value = '';
+            document.getElementById('c-phone').value = '';
+            document.getElementById('c-visit-date').value = '';
+            document.getElementById('c-location').value = '';
+            updateCustomerSummary();
+
+            saveData();
+            alert('🎉 تم إرسال طلبك بنجاح! سيقوم صاحب المحل بمراجعة الطلب وتعيين الفني وإشعارك فوراً.');
+        }
+
+        // خاصية صاحب المحل: تعيين فني لطلب معين وتعديل الحساب الإجمالي تلقائياً
+        function assignWorkerToOrder(orderId, workerId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            if (workerId === "") {
+                // إلغاء تعيين العامل
+                order.workerId = null;
+                order.workerName = "في انتظار التعيين...";
+                order.workerPhone = null;
+                order.workerRate = 0;
+                order.totalPrice = order.productPrice;
+            } else {
+                // ربط الفني المختار بالطلب
+                const worker = workers.find(w => w.id === parseInt(workerId));
+                if (worker) {
+                    order.workerId = worker.id;
+                    order.workerName = worker.name;
+                    order.workerPhone = worker.phone;
+                    order.workerRate = worker.rate;
+                    order.totalPrice = order.productPrice + worker.rate; // جمع الحساب الكلي
+                }
+            }
+            saveData();
+        }
+
+        // خاصية صاحب المحل: تأكيد وقبول الطلب النهائي للعميل
+        function acceptOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (order) {
+                if (order.needInstallation && !order.workerId) {
+                    alert('⚠️ الرجاء اختيار فني التركيب وتعيينه للطلب أولاً قبل تأكيد القبول للعميل!');
+                    return;
+                }
+                order.status = 'accepted';
+                saveData();
+                alert(`✓ تم تأكيد قبول الطلب رقم #${id} للعميل بنجاح وجاري البدء بالتنفيذ.`);
+            }
+        }
+
+        // إرسال تفاصيل العمل المباشر إلى الفني المختار عبر الواتساب
+        function sendWhatsAppToWorker(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order || !order.workerPhone) {
+                alert('لا يمكن إرسال رسالة! الرجاء اختيار الفني أولاً.');
+                return;
+            }
+
+            const messageText = `السلام عليكم يا ${order.workerName}،\n\nيوجد لديك عمل يوم [${order.visitDate}]، وقد تم تحديده وتكليفك به على العنوان التالي:\n📍 العنوان: ${order.customerLocation}\n\nيرجى الاستعداد والتنسيق مع العميل للتركيب.\nشكراً لك (إدارة المحل الذكي).`;
+            const encodedText = encodeURIComponent(messageText);
+            const whatsappUrl = `https://wa.me/${order.workerPhone}?text=${encodedText}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function addProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('p-name').value.trim();
+            const price = parseFloat(document.getElementById('p-price').value);
+
+            products.push({ id: products.length + 1, name, price });
+            document.getElementById('p-name').value = '';
+            document.getElementById('p-price').value = '';
+            saveData();
+        }
+
+        function handleWorkerForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('w-name').value.trim();
+            const phone = document.getElementById('w-phone').value.trim();
+            const title = document.getElementById('w-title').value.trim();
+            const rate = parseFloat(document.getElementById('w-rate').value);
+
+            if (editingWorkerId !== null) {
+                const idx = workers.findIndex(w => w.id === editingWorkerId);
+                if (idx !== -1) {
+                    workers[idx].name = name;
+                    workers[idx].phone = phone;
+                    workers[idx].title = title;
+                    workers[idx].rate = rate;
+                    
+                    // تحديث الطلبات المفتوحة المرتبطة به
+                    orders.forEach(order => {
+                        if (order.workerId === editingWorkerId) {
+                            order.workerName = name;
+                            order.workerPhone = phone;
+                            if (order.status === 'pending') {
+                                order.workerRate = rate;
+                                order.totalPrice = order.productPrice + rate;
+                            }
+                        }
+                    });
+                }
+                editingWorkerId = null;
+                document.getElementById('worker-form-title').innerText = "تسجيل فني/عامل جديد بالمحل";
+                document.getElementById('w-submit-btn').innerText = "تسجيل العامل";
+                document.getElementById('w-submit-btn').className = "w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded-lg text-sm transition shadow";
+            } else {
+                workers.push({ id: workers.length + 1, name, phone, title, rate, status: 'available' });
+            }
+
+            document.getElementById('w-name').value = '';
+            document.getElementById('w-phone').value = '';
+            document.getElementById('w-title').value = '';
+            document.getElementById('w-rate').value = '';
+            saveData();
+        }
+
+        function startEditWorker(id) {
+            const worker = workers.find(w => w.id === id);
+            if (!worker) return;
+
+            editingWorkerId = id;
+            document.getElementById('w-name').value = worker.name;
+            document.getElementById('w-phone').value = worker.phone;
+            document.getElementById('w-title').value = worker.title;
+            document.getElementById('w-rate').value = worker.rate;
+
+            document.getElementById('worker-form-title').innerText = `✏️ تعديل بيانات: ${worker.name}`;
+            document.getElementById('w-submit-btn').innerText = "💾 حفظ التعديلات الجديدة";
+            document.getElementById('w-submit-btn').className = "w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-lg text-sm transition shadow";
+
+            document.getElementById('worker-form-title').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // رندر وعرض مكونات الواجهة بالكامل
+        function renderAll() {
+            // 1. عرض المخزن للعميل
+            const cStoreGrid = document.getElementById('customer-store-grid');
+            cStoreGrid.innerHTML = '';
+            products.forEach(p => {
+                const isSelected = p.id === selectedProductId;
+                cStoreGrid.innerHTML += `
+                    <div onclick="selectProduct(${p.id})" class="cursor-pointer p-4 rounded-xl border-2 transition ${isSelected ? 'border-blue-600 bg-blue-50/50' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                        <div class="font-bold text-sm text-slate-900">${p.name}</div>
+                        <div class="mt-2 text-blue-600 font-extrabold text-sm">${formatMoney(p.price)} د.أ</div>
+                        <div class="text-left text-xs text-slate-400 mt-1">${isSelected ? '✅ تم الاختيار' : 'اضغط للاختيار'}</div>
+                    </div>
+                `;
+            });
+
+            // 2. جدول طلبات العميل لصاحب المحل (مع التعديل الجوهري للعامود الجديد)
+            const oOrdersTable = document.getElementById('owner-orders-table');
+            oOrdersTable.innerHTML = '';
+            orders.forEach(o => {
+                // بناء عامود الفنيين الذكي
+                let technicianColumnHTML = '';
+                if (!o.needInstallation) {
+                    technicianColumnHTML = `<span class="text-slate-400 text-xs italic block bg-slate-50 p-2 rounded-lg text-center">لم يطلب تركيب</span>`;
+                } else {
+                    let optionsHTML = `<option value="">-- اختر الفني لتكليفه --</option>`;
+                    workers.forEach(w => {
+                        const isSelected = w.id === o.workerId ? 'selected' : '';
+                        optionsHTML += `<option value="${w.id}" ${isSelected}>${w.name} (${formatMoney(w.rate)} د.أ)</option>`;
+                    });
+                    
+                    technicianColumnHTML = `
+                        <div class="space-y-1.5">
+                            <select onchange="assignWorkerToOrder(${o.id}, this.value)" ${o.status === 'accepted' ? 'disabled' : ''} class="w-full px-2 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-800 font-medium focus:outline-blue-500">
+                                ${optionsHTML}
+                            </select>
+                            ${o.workerId ? `
+                                <button onclick="sendWhatsAppToWorker(${o.id})" class="bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold py-1 px-1.5 rounded-md flex items-center justify-center gap-1 transition w-full shadow cursor-pointer">
+                                    📱 إرسال واتساب للفني
+                                </button>
+                            ` : '<span class="text-[10px] text-amber-600 block text-center font-bold">⚠️ بانتظار اختيار عامل</span>'}
+                        </div>
+                    `;
+                }
+
+                // بناء عامود الإجراءات الأخير
+                let statusActionHTML = '';
+                if (o.status === 'pending') {
+                    statusActionHTML = `
+                        <div class="flex flex-col items-center gap-1.5">
+                            <span class="bg-amber-100 text-amber-800 text-[11px] px-2.5 py-0.5 rounded font-bold">طلب معلق</span>
+                            <button onclick="acceptOrder(${o.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow cursor-pointer w-full text-center">
+                                ✓ تأكيد قبول الطلب للعميل
+                            </button>
+                        </div>
+                    `;
+                } else if (o.status === 'accepted') {
+                    statusActionHTML = `
+                        <span class="bg-green-100 text-green-800 text-xs px-3 py-1.5 rounded-lg font-bold block text-center w-full">✓ تم قبول الطلب وتأكيده</span>
+                    `;
+                }
+
+                oOrdersTable.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition text-xs md:text-sm">
+                        <td class="p-3 font-mono font-bold text-blue-600">#${o.id}</td>
+                        <td class="p-3">
+                            <div class="font-bold text-slate-900">${o.customerName}</div>
+                            <div class="text-slate-500 text-xs font-mono">${o.customerPhone}</div>
+                        </td>
+                        <td class="p-3 font-medium text-slate-700">${o.productName}</td>
+                        <td class="p-3">
+                            <div class="text-blue-700 text-xs font-bold mb-0.5">🗓 التاريخ: ${o.visitDate}</div>
+                            <div class="text-emerald-700 text-xs font-medium bg-emerald-50 px-1.5 py-0.5 rounded-md inline-block max-w-[150px] truncate">📍 ${o.customerLocation}</div>
+                        </td>
+                        <td class="p-2 border-x border-slate-100">${technicianColumnHTML}</td>
+                        <td class="p-3 font-extrabold text-slate-900 bg-slate-50/50 text-center">${formatMoney(o.totalPrice)} د.أ</td>
+                        <td class="p-3 text-center">${statusActionHTML}</td>
+                    </tr>
+                `;
+            });
+
+            // 3. قائمة المخزن لصاحب المحل
+            const oInventoryList = document.getElementById('owner-inventory-list');
+            oInventoryList.innerHTML = '';
+            products.forEach(p => {
+                oInventoryList.innerHTML += `
+                    <li class="py-2.5 flex justify-between items-center text-sm">
+                        <span class="font-medium text-slate-800">${p.name}</span>
+                        <span class="font-bold text-blue-600">${formatMoney(p.price)} د.أ</span>
+                    </li>
+                `;
+            });
+
+            // 4. قائمة العمال وتعديلهم
+            const oWorkersList = document.getElementById('owner-workers-list');
+            oWorkersList.innerHTML = '';
+            workers.forEach(w => {
+                oWorkersList.innerHTML += `
+                    <li class="py-3 flex justify-between items-center text-sm border-b border-slate-100 last:border-none hover:bg-slate-50/50 px-1 rounded-lg transition">
+                        <div>
+                            <div class="font-bold text-slate-900 text-sm">${w.name}</div>
+                            <div class="text-xs text-slate-500">${w.title}</div>
+                            <div class="text-xs font-mono text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded-md inline-block mt-1">📞 +${w.phone}</div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="text-left">
+                                <span class="font-extrabold text-purple-700 block text-sm">${formatMoney(w.rate)} د.أ</span>
+                                <span class="text-[10px] text-slate-400 block">يومية التركيب</span>
+                            </div>
+                            <button onclick="startEditWorker(${w.id})" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 transition shadow cursor-pointer">
+                                ✏️ تعديل
+                            </button>
+                        </div>
+                    </li>
+                `;
+            });
+        }
+
+        // تشغيل النظام
+        renderAll();
+    </script>
+</body>
+</html>
