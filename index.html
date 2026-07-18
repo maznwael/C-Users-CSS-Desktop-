@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة وكالات الدعاية والإعلان</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container-main">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i class="fas fa-bullhorn"></i>
+                </div>
+                <h2 id="companyName">اسم المؤسسة</h2>
+            </div>
+
+            <nav class="nav-menu">
+                <ul>
+                    <li>
+                        <a href="#" data-page="dashboard" class="nav-link active">
+                            <i class="fas fa-home"></i>
+                            <span>لوحة التحكم</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="sales" class="nav-link">
+                            <i class="fas fa-chart-line"></i>
+                            <span>إدارة المبيعات</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="expenses" class="nav-link">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>إدارة المصاريف</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="client-debts" class="nav-link">
+                            <i class="fas fa-handshake"></i>
+                            <span>ديون العملاء</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="overdue-debts" class="nav-link">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>الديون المتأخرة</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="reports" class="nav-link">
+                            <i class="fas fa-file-pdf"></i>
+                            <span>التقارير الشاملة</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="directory" class="nav-link">
+                            <i class="fas fa-address-book"></i>
+                            <span>دليل العملاء والموردين</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" data-page="settings" class="nav-link">
+                            <i class="fas fa-cog"></i>
+                            <span>الإعدادات</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <h1 id="pageTitle">لوحة التحكم</h1>
+                    <div class="header-actions">
+                        <button class="btn-notification">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">3</span>
+                        </button>
+                        <button class="btn-user">
+                            <i class="fas fa-user-circle"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <section id="dashboardPage" class="page-content active">
+                    <div class="dashboard-grid">
+                        <div class="card stats-card">
+                            <div class="card-icon" style="background-color: #4CAF50;">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>إجمالي المبيعات</h3>
+                                <p class="stats-value" id="totalSales">0 ر.س</p>
+                            </div>
+                        </div>
+
+                        <div class="card stats-card">
+                            <div class="card-icon" style="background-color: #FF6B6B;">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>إجمالي المصاريف</h3>
+                                <p class="stats-value" id="totalExpenses">0 ر.س</p>
+                            </div>
+                        </div>
+
+                        <div class="card stats-card">
+                            <div class="card-icon" style="background-color: #2196F3;">
+                                <i class="fas fa-handshake"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>ديون العملاء</h3>
+                                <p class="stats-value" id="totalClientDebts">0 ر.س</p>
+                            </div>
+                        </div>
+
+                        <div class="card stats-card">
+                            <div class="card-icon" style="background-color: #FFA500;">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>الديون المتأخرة</h3>
+                                <p class="stats-value" id="totalOverdueDebts">0 ر.س</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-section">
+                        <div class="card">
+                            <h2>الرصيد الصافي</h2>
+                            <div class="net-balance">
+                                <p id="netBalance" style="font-size: 2rem; color: #2196F3;">0 ر.س</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sales Page -->
+                <section id="salesPage" class="page-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>إدارة المبيعات</h2>
+                            <button class="btn btn-primary" id="btnAddSale">
+                                <i class="fas fa-plus"></i> إضافة عملية بيع
+                            </button>
+                        </div>
+
+                        <div class="sales-filters">
+                            <input type="text" id="searchSales" placeholder="البحث عن عملية بيع..." class="filter-input">
+                            <input type="date" id="filterSalesDate" class="filter-input">
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>اسم العميل</th>
+                                    <th>الخدمة</th>
+                                    <th>المبلغ</th>
+                                    <th>التاريخ</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Expenses Page -->
+                <section id="expensesPage" class="page-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>إدارة المصاريف</h2>
+                            <button class="btn btn-primary" id="btnAddExpense">
+                                <i class="fas fa-plus"></i> إضافة مصروف
+                            </button>
+                        </div>
+
+                        <div class="expenses-filters">
+                            <input type="text" id="searchExpenses" placeholder="البحث عن مصروف..." class="filter-input">
+                            <select id="filterExpenseCategory" class="filter-input">
+                                <option value="">جميع الفئات</option>
+                                <option value="راتب">راتب</option>
+                                <option value="إيجار">إيجار</option>
+                                <option value="كهرباء">كهرباء</option>
+                                <option value="تسويق">تسويق</option>
+                                <option value="أخرى">أخرى</option>
+                            </select>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>البيان</th>
+                                    <th>الفئة</th>
+                                    <th>المبلغ</th>
+                                    <th>التاريخ</th>
+                                    <th>الملاحظات</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Client Debts Page -->
+                <section id="clientDebtsPage" class="page-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>ديون العملاء</h2>
+                            <button class="btn btn-primary" id="btnAddClientDebt">
+                                <i class="fas fa-plus"></i> إضافة ديانة
+                            </button>
+                        </div>
+
+                        <div class="debts-filters">
+                            <input type="text" id="searchClientDebts" placeholder="البحث عن عميل..." class="filter-input">
+                            <select id="filterDebtStatus" class="filter-input">
+                                <option value="">جميع الحالات</option>
+                                <option value="مستحقة">مستحقة</option>
+                                <option value="جزئية">جزئية</option>
+                                <option value="مسددة">مسددة</option>
+                            </select>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>اسم العميل</th>
+                                    <th>المبلغ الأصلي</th>
+                                    <th>المبلغ المتبقي</th>
+                                    <th>الحالة</th>
+                                    <th>تاريخ الاستحقاق</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientDebtsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Overdue Debts Page -->
+                <section id="overdueDebtsPage" class="page-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>الديون المتأخرة</h2>
+                        </div>
+
+                        <div class="overdue-filters">
+                            <input type="text" id="searchOverdueDebts" placeholder="البحث..." class="filter-input">
+                            <select id="filterOverdueDuration" class="filter-input">
+                                <option value="">جميع الفترات</option>
+                                <option value="30">متأخرة 30 يوماً</option>
+                                <option value="60">متأخرة 60 يوماً</option>
+                                <option value="90">متأخرة 90 يوماً</option>
+                                <option value="180">متأخرة أكثر من 180 يوم</option>
+                            </select>
+                        </div>
+
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>اسم العميل</th>
+                                    <th>المبلغ المتأخر</th>
+                                    <th>تاريخ الاستحقاق</th>
+                                    <th>عدد الأيام المتأخرة</th>
+                                    <th>جهات التواصل</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overdueDebtsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Reports Page -->
+                <section id="reportsPage" class="page-content">
+                    <div class="reports-container">
+                        <div class="card">
+                            <h2>التقارير الشاملة</h2>
+                            
+                            <div class="reports-filters">
+                                <input type="month" id="reportMonth" class="filter-input">
+                                <button class="btn btn-primary" id="btnGenerateReport">
+                                    <i class="fas fa-sync"></i> توليد التقرير
+                                </button>
+                                <button class="btn btn-secondary" id="btnExportPDF">
+                                    <i class="fas fa-download"></i> تحميل PDF
+                                </button>
+                            </div>
+
+                            <div class="report-summary">
+                                <div class="report-item">
+                                    <h3>إجمالي المبيعات</h3>
+                                    <p id="reportTotalSales">0 ر.س</p>
+                                </div>
+                                <div class="report-item">
+                                    <h3>إجمالي المصاريف</h3>
+                                    <p id="reportTotalExpenses">0 ر.س</p>
+                                </div>
+                                <div class="report-item">
+                                    <h3>الربح الصافي</h3>
+                                    <p id="reportNetProfit">0 ر.س</p>
+                                </div>
+                                <div class="report-item">
+                                    <h3>الديون المستحقة</h3>
+                                    <p id="reportPendingDebts">0 ر.س</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-container" id="chartContainer"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Directory Page -->
+                <section id="directoryPage" class="page-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>دليل العملاء والموردين</h2>
+                            <button class="btn btn-primary" id="btnAddContact">
+                                <i class="fas fa-plus"></i> إضافة جهة اتصال
+                            </button>
+                        </div>
+
+                        <div class="directory-filters">
+                            <input type="text" id="searchContacts" placeholder="البحث عن عميل أو مورد..." class="filter-input">
+                            <select id="filterContactType" class="filter-input">
+                                <option value="">جميع الأنواع</option>
+                                <option value="عميل">عميل</option>
+                                <option value="مورد">مورد</option>
+                            </select>
+                        </div>
+
+                        <div class="contacts-grid" id="contactsGrid">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Page -->
+                <section id="settingsPage" class="page-content">
+                    <div class="settings-container">
+                        <div class="card">
+                            <h2>إعدادات المؤسسة</h2>
+                            
+                            <div class="settings-section">
+                                <label for="companyNameInput">اسم المؤسسة</label>
+                                <input type="text" id="companyNameInput" class="form-input" placeholder="أدخل اسم المؤسسة">
+                                <button class="btn btn-primary" id="btnSaveCompanyName">
+                                    <i class="fas fa-save"></i> حفظ
+                                </button>
+                            </div>
+
+                            <div class="settings-section">
+                                <label for="taxToggle">إدارة الزكاة والضريبة</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="taxToggle" class="toggle-checkbox">
+                                    <label for="taxToggle" class="toggle-label"></label>
+                                    <span class="toggle-text">معطلة</span>
+                                </div>
+                            </div>
+
+                            <div class="settings-section" id="taxSettingsSection" style="display: none;">
+                                <label for="taxPercentage">نسبة الزكاة والضريبة (%)</label>
+                                <input type="number" id="taxPercentage" class="form-input" value="2.5" min="0" max="100">
+                                <button class="btn btn-primary" id="btnSaveTaxPercentage">
+                                    <i class="fas fa-save"></i> حفظ
+                                </button>
+                            </div>
+
+                            <div class="settings-section">
+                                <label>الإجراءات</label>
+                                <button class="btn btn-danger" id="btnClearAllData">
+                                    <i class="fas fa-trash"></i> حذف جميع البيانات
+                                </button>
+                                <button class="btn btn-secondary" id="btnExportData">
+                                    <i class="fas fa-download"></i> تصدير البيانات
+                                </button>
+                                <button class="btn btn-secondary" id="btnImportData">
+                                    <i class="fas fa-upload"></i> استيراد البيانات
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Sale Modal -->
+    <div id="saleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة عملية بيع</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="saleForm" class="modal-form">
+                <div class="form-group">
+                    <label for="saleCustomerName">اسم العميل</label>
+                    <input type="text" id="saleCustomerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="saleService">الخدمة</label>
+                    <input type="text" id="saleService" required>
+                </div>
+                <div class="form-group">
+                    <label for="saleAmount">المبلغ</label>
+                    <input type="number" id="saleAmount" required>
+                </div>
+                <div class="form-group">
+                    <label for="saleDate">التاريخ</label>
+                    <input type="date" id="saleDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="saleStatus">الحالة</label>
+                    <select id="saleStatus">
+                        <option value="مدفوعة">مدفوعة</option>
+                        <option value="معلقة">معلقة</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                    <button type="button" class="btn btn-secondary modal-close-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Expense Modal -->
+    <div id="expenseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة مصروف</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="expenseForm" class="modal-form">
+                <div class="form-group">
+                    <label for="expenseBill">البيان</label>
+                    <input type="text" id="expenseBill" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseCategory">الفئة</label>
+                    <select id="expenseCategory" required>
+                        <option value="راتب">راتب</option>
+                        <option value="إيجار">إيجار</option>
+                        <option value="كهرباء">كهرباء</option>
+                        <option value="تسويق">تسويق</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="expenseAmount">المبلغ</label>
+                    <input type="number" id="expenseAmount" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseDate">التاريخ</label>
+                    <input type="date" id="expenseDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="expenseNotes">الملاحظات</label>
+                    <textarea id="expenseNotes"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                    <button type="button" class="btn btn-secondary modal-close-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Client Debt Modal -->
+    <div id="clientDebtModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة ديانة عميل</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="clientDebtForm" class="modal-form">
+                <div class="form-group">
+                    <label for="debtClientName">اسم العميل</label>
+                    <input type="text" id="debtClientName" required>
+                </div>
+                <div class="form-group">
+                    <label for="debtOriginalAmount">المبلغ الأصلي</label>
+                    <input type="number" id="debtOriginalAmount" required>
+                </div>
+                <div class="form-group">
+                    <label for="debtPaidAmount">المبلغ المسدد</label>
+                    <input type="number" id="debtPaidAmount" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="debtDueDate">تاريخ الاستحقاق</label>
+                    <input type="date" id="debtDueDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="debtNotes">ملاحظات</label>
+                    <textarea id="debtNotes"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                    <button type="button" class="btn btn-secondary modal-close-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Contact Modal -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة جهة اتصال</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="contactForm" class="modal-form">
+                <div class="form-group">
+                    <label for="contactName">الاسم</label>
+                    <input type="text" id="contactName" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactType">النوع</label>
+                    <select id="contactType" required>
+                        <option value="عميل">عميل</option>
+                        <option value="مورد">مورد</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="contactPhone">رقم الهاتف</label>
+                    <input type="tel" id="contactPhone">
+                </div>
+                <div class="form-group">
+                    <label for="contactEmail">البريد الإلكتروني</label>
+                    <input type="email" id="contactEmail">
+                </div>
+                <div class="form-group">
+                    <label for="contactAddress">العنوان</label>
+                    <input type="text" id="contactAddress">
+                </div>
+                <div class="form-group">
+                    <label for="contactNotes">ملاحظات</label>
+                    <textarea id="contactNotes"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">حفظ</button>
+                    <button type="button" class="btn btn-secondary modal-close-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
